@@ -1,0 +1,894 @@
+<title>L'enquête de la pomme de terre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout : barre fixe (chrono + score) ; accueil = 3 cartes de niveau ; un exercice par écran, navigation par pastilles. */
+:root{
+  --bg:#eef3f0; --surface:#ffffff; --surface2:#f6f9f7; --ink:#15231d; --muted:#56675f; --line:#d3ded8;
+  --iode:#4a3990; --iode-soft:#ebe7f8; --chloro:#2b7a4b; --chloro-soft:#e3f2e8; --bbt:#d9a514; --bbt-soft:#fbf2d4;
+  --ok:#1d7f46; --ok-soft:#dff3e6; --ko:#b8362a; --ko-soft:#fbe5e2;
+  --bronze:#a86a32; --argent:#7c8a94; --or:#c9a019;
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1613; --surface:#18221d; --surface2:#1d2923; --ink:#e4eee8; --muted:#9db0a6; --line:#2d3b34;
+  --iode:#a898f2; --iode-soft:#2a2547; --chloro:#5cc58a; --chloro-soft:#1c3427; --bbt:#f0c94a; --bbt-soft:#3a3218;
+  --ok:#4cc07a; --ok-soft:#173a26; --ko:#ff7d6e; --ko-soft:#43201c;
+  --bronze:#d08c50; --argent:#b3c0c8; --or:#e8c24a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1613; --surface:#18221d; --surface2:#1d2923; --ink:#e4eee8; --muted:#9db0a6; --line:#2d3b34;
+  --iode:#a898f2; --iode-soft:#2a2547; --chloro:#5cc58a; --chloro-soft:#1c3427; --bbt:#f0c94a; --bbt-soft:#3a3218;
+  --ok:#4cc07a; --ok-soft:#173a26; --ko:#ff7d6e; --ko-soft:#43201c;
+  --bronze:#d08c50; --argent:#b3c0c8; --or:#e8c24a; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--iode);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barre */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;color:var(--ink)}
+.brand svg{width:28px;height:28px}
+.bar .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums;background:var(--surface2);font-size:.95rem;white-space:nowrap}
+.chip.warn{border-color:var(--bbt);background:var(--bbt-soft)}
+.chip b{font-weight:700}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--iode);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root[data-theme="dark"] .btn{color:#14102a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#14102a}}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.green{background:var(--chloro)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:40px;padding:8px 14px;font-size:.95rem}
+
+/* accueil */
+.hero{padding-block:28px 8px}
+.hero .eyebrow{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chloro);font-weight:700}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;margin:6px 0 10px}
+.hero p{max-width:62ch;color:var(--muted);margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0 8px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:.95rem}
+.rule b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.levels{display:grid;gap:16px;margin:22px 0 32px}
+.level{display:grid;grid-template-columns:92px 1fr auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.level.locked{opacity:.6}
+.level h2{font-size:1.4rem}
+.level .meta{color:var(--muted);font-size:.95rem;margin-top:2px}
+.level .parts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:.78rem;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.p1{background:var(--chloro-soft);color:var(--chloro);border-color:transparent}
+.tag.p2{background:var(--iode-soft);color:var(--iode);border-color:transparent}
+.tag.p3{background:var(--bbt-soft);color:var(--ink);border-color:transparent}
+.tag.tp{background:transparent}
+.bar-prog{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px;max-width:340px}
+.bar-prog i{display:block;height:100%;background:var(--chloro);width:0}
+@media (max-width:640px){.level{grid-template-columns:64px 1fr}.level .go{grid-column:1/-1}.level .go .btn{width:100%}}
+.medal{width:100%;max-width:92px;aspect-ratio:1}
+.medal.off{filter:grayscale(1);opacity:.35}
+
+/* exercice */
+.lvhead{padding-block:18px 6px;display:flex;flex-direction:column;gap:10px}
+.lvhead h1{font-size:clamp(1.4rem,3.6vw,2rem)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.dot.cur{border-color:var(--iode);box-shadow:0 0 0 2px var(--iode) inset}
+.dot.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dot.mid{background:var(--bbt-soft);border-color:var(--bbt)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-block:12px 18px}
+.card .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.card h2{font-size:1.35rem;margin-bottom:6px}
+.consigne{color:var(--muted);margin:0 0 14px}
+.pts{margin-left:auto;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+figure{margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+figure img,figure svg{display:block;width:100%;height:auto;cursor:zoom-in}
+figure figcaption{font-size:.85rem;color:#4b5a53;padding:6px 4px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.hint-zoom{font-size:.8rem;color:var(--muted);margin:-8px 0 12px}
+
+.rows{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}
+.num{width:40px;height:40px;border-radius:50%;background:#1e5a46;color:#fff;font-weight:700;display:grid;place-items:center;font-size:.95rem}
+select{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);padding:6px 10px;width:100%;max-width:100%}
+.mark{font-weight:700;font-size:.9rem;min-width:24px}
+.is-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important}
+.is-ko{border-color:var(--ko)!important;background:var(--ko-soft)!important}
+.sol{color:var(--ok);font-weight:700;font-size:.9rem}
+
+/* texte à trous */
+.trous{font-size:1.08rem;line-height:2.3;background:var(--surface2);border-radius:12px;padding:12px 16px;border:1px solid var(--line)}
+.blank{display:inline-block;min-width:96px;min-height:38px;line-height:1.3;padding:5px 10px;border:2px dashed var(--muted);border-radius:8px;background:var(--surface);vertical-align:middle;font-weight:700;color:var(--iode)}
+.blank.act{border-style:solid;border-color:var(--iode);box-shadow:0 0 0 3px var(--iode-soft)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--surface);padding-block:10px;border-top:1px solid var(--line)}
+.word{border:1.5px solid var(--iode);color:var(--iode);background:var(--iode-soft);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700}
+.word.used{opacity:.3}
+
+/* quiz */
+.q{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.q:first-child{border-top:0;margin-top:0;padding-top:0}
+.q p.qt{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);padding:12px 14px;min-height:48px;display:flex;gap:10px;align-items:center}
+.opt .box{width:22px;height:22px;flex:none;border:2px solid var(--muted);border-radius:50%}
+.opt.multi .box{border-radius:6px}
+.opt.sel{border-color:var(--iode);background:var(--iode-soft)}
+.opt.sel .box{background:var(--iode);border-color:var(--iode)}
+.qimg{max-width:420px}
+
+/* vrai/faux */
+.vf{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2)}
+.vf .bt{display:flex;gap:6px}
+.vf button{min-width:72px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-weight:700}
+.vf button.sel{background:var(--iode);color:#fff;border-color:var(--iode)}
+.why{grid-column:1/-1;font-size:.92rem;color:var(--muted)}
+@media (max-width:560px){.vf{grid-template-columns:1fr}}
+
+/* tri */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border:1.5px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.item{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;min-height:44px;text-align:left;font-size:.98rem}
+.item.sel{border-color:var(--iode);box-shadow:0 0 0 3px var(--iode-soft)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cat{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:120px;background:var(--surface2);display:flex;flex-direction:column;gap:6px;text-align:left}
+.cat.target{border-color:var(--iode);border-style:dashed}
+.cat h3{font-size:1rem;font-family:var(--f-display);margin-bottom:4px}
+
+/* ordre */
+.ord{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface2)}
+.ord .n{font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.ord .mv{display:flex;gap:4px}
+.ord .mv button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:1.1rem}
+
+/* grille */
+.tablewrap{overflow-x:auto}
+table.g{border-collapse:collapse;width:100%;min-width:520px}
+table.g th,table.g td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:middle}
+table.g th{background:var(--surface2);font-family:var(--f-display);font-size:.95rem}
+table.g td select{min-width:150px}
+
+/* ADN */
+.strand{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.base{width:42px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:1.15rem;border:1.5px solid var(--line);background:var(--surface)}
+.base.given{background:var(--surface2)}
+.base.inp{border:2px dashed var(--muted)}
+.base.act{border-style:solid;border-color:var(--iode);box-shadow:0 0 0 3px var(--iode-soft)}
+.bA{color:#1d7bb0}.bT{color:#3d8a26}.bC{color:#c0392b}.bG{color:#7b3fa3}
+.pad{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pad button{width:56px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);font-weight:800;font-size:1.2rem}
+
+/* num */
+.numq{display:grid;gap:8px;margin-bottom:14px}
+.numq .in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numq input{width:160px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);padding:6px 10px;font-variant-numeric:tabular-nums}
+
+/* modèle */
+textarea{width:100%;min-height:150px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);padding:12px;line-height:1.5}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.words span{font-size:.85rem;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
+.words span.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.model{border-left:4px solid var(--chloro);background:var(--chloro-soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.check input{width:24px;height:24px;flex:none;margin-top:2px}
+
+/* pied d'exercice */
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.fb{flex-basis:100%;border-radius:12px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.mid{background:var(--bbt-soft);color:var(--ink)}
+.fb.ko{background:var(--ko-soft);color:var(--ko)}
+.explain{flex-basis:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface2);font-size:.98rem}
+.explain b{color:var(--chloro)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-bottom:40px}
+
+/* bilan */
+.bilan{display:grid;gap:16px;margin-block:20px 40px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.bd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.bd svg{width:96px;height:96px}
+.bd .s{font-variant-numeric:tabular-nums;font-size:1.6rem;font-family:var(--f-display);font-weight:800}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.namebox input{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);padding:6px 12px;font-size:1.1rem}
+.cert{background:var(--surface);border:2px solid var(--chloro);border-radius:18px;padding:20px}
+.cert h2{font-size:1.6rem}
+.cert .row{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);margin-top:6px}
+
+.banner{background:var(--bbt-soft);border:1px solid var(--bbt);border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:700}
+.confirm{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--ko-soft);border-radius:12px;padding:10px 14px}
+footer{color:var(--muted);font-size:.85rem;padding-block:24px 40px;border-top:1px solid var(--line);margin-top:20px}
+footer ul{padding-left:18px;margin:6px 0}
+
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(10,15,12,.88);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lightbox img,.lightbox svg{max-width:100%;max-height:90vh;background:#fff;border-radius:10px}
+.lightbox p{color:#fff;text-align:center;margin:8px 0 0;font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <button class="brand" id="home-btn" type="button" aria-label="Retour à l'accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="17" rx="12" ry="10" fill="#b88a4a"/><circle cx="11" cy="14" r="1.6" fill="#7a5a2a"/><circle cx="19" cy="20" r="1.4" fill="#7a5a2a"/><circle cx="21" cy="12" r="1.2" fill="#7a5a2a"/><path d="M16 7 q2 -5 6 -4" stroke="#2b7a4b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    L'enquête de la pomme de terre
+  </button>
+  <span class="sp"></span>
+  <span class="chip" id="chrono" title="Temps conseillé : 1 h 10">⏱ <b id="chrono-t">00:00</b> / 70:00</span>
+  <span class="chip" id="score-chip">★ <b id="score-t">0</b> pts</span>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* ============ CONTENU (d'après le cours et les TP 1 à 4 du chapitre 1) ============ */
+const PARTS={p1:"1 · Niveaux d'organisation",p2:"2 · L'ADN",p3:"3 · Métabolisme"};
+
+const TP1_SVG=`<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dessin d'observation de cellules de pomme de terre">
+<rect width="480" height="300" fill="#fff"/>
+<g fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round">
+<polygon points="40,60 150,40 200,120 170,220 60,230 20,140"/>
+<polygon points="150,40 280,50 320,140 290,230 170,220 200,120"/>
+<polygon points="280,50 360,70 370,180 290,230 320,140"/>
+</g>
+<g fill="none" stroke="#333" stroke-width="1.6">
+<ellipse cx="80" cy="100" rx="14" ry="9"/><ellipse cx="112" cy="150" rx="10" ry="7"/><ellipse cx="70" cy="185" rx="12" ry="8"/><ellipse cx="145" cy="112" rx="8" ry="6"/><ellipse cx="125" cy="195" rx="9" ry="6"/>
+<ellipse cx="222" cy="82" rx="12" ry="8"/><ellipse cx="262" cy="122" rx="14" ry="9"/><ellipse cx="232" cy="172" rx="9" ry="6"/><ellipse cx="270" cy="192" rx="11" ry="7"/>
+<ellipse cx="330" cy="105" rx="10" ry="7"/><ellipse cx="338" cy="165" rx="12" ry="8"/>
+</g>
+<g stroke="#333" stroke-width="1.3">
+<line x1="365" y1="125" x2="425" y2="125"/><line x1="350" y1="165" x2="425" y2="165"/><line x1="322" y1="205" x2="425" y2="205"/>
+</g>
+<g font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">
+<circle cx="445" cy="125" r="15" fill="#1e5a46"/><text x="445" y="130">1</text>
+<circle cx="445" cy="165" r="15" fill="#1e5a46"/><text x="445" y="170">2</text>
+<circle cx="445" cy="205" r="15" fill="#1e5a46"/><text x="445" y="210">3</text>
+</g>
+<text x="240" y="268" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">Cellules de tubercule de pomme de terre colorées à l'eau iodée,</text>
+<text x="240" y="286" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#333">observées au microscope optique – Grossissement : × 100</text>
+</svg>`;
+
+function bbtSVG(){
+  const tubes=[["#d4b51c","Témoin","lumière",true],["#2f6fc0","Élodée","lumière",true],["#d4b51c","Élodée","obscurité",false],["#d4b51c","Tubercule","lumière",true],["#d4b51c","Tubercule","obscurité",false]];
+  let g='';
+  tubes.forEach((t,i)=>{const x=40+i*92;
+    g+=`<rect x="${x}" y="40" width="44" height="170" rx="22" fill="#f4f7f6" stroke="#333" stroke-width="2"/>`+
+      `<rect x="${x+3}" y="90" width="38" height="117" rx="19" fill="${t[0]}"/>`+
+      (t[1]==="Élodée"?`<path d="M${x+22} 200 q-8 -30 0 -60 q8 -20 0 -40" stroke="#2b7a4b" stroke-width="3" fill="none"/><path d="M${x+22} 170 l-10 -8 M${x+22} 150 l10 -8 M${x+22} 125 l-9 -7" stroke="#2b7a4b" stroke-width="3"/>`:'')+
+      (t[1]==="Tubercule"?`<rect x="${x+12}" y="170" width="20" height="22" rx="5" fill="#e9dcb8" stroke="#8a6a3a"/>`:'')+
+      `<text x="${x+22}" y="30" text-anchor="middle" font-size="16" font-family="Arial" font-weight="700" fill="#333">${i+1}</text>`+
+      `<text x="${x+22}" y="234" text-anchor="middle" font-size="12" font-family="Arial" fill="#333">${t[1]}</text>`+
+      `<text x="${x+22}" y="252" text-anchor="middle" font-size="12" font-family="Arial" fill="#333">${t[3]?'☀ ':'☾ '}${t[2]}</text>`;
+  });
+  return `<svg viewBox="0 0 500 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tubes de bleu de bromothymol après plusieurs heures"><rect width="500" height="270" fill="#fff"/>${g}</svg>`;
+}
+
+function levureSVG(){
+  // données simulées : O2 diminue puis s'annule à 10 min ; CO2 augmente pendant toute l'expérience
+  const X=t=>60+t*20, Y=v=>230-v*20;
+  let o2='',co2='';
+  for(let t=0;t<=20;t+=0.5){const o=t<10?8-0.8*t:0; const c=t<10?1+0.55*t:6.5+0.25*(t-10);
+    o2+=(t?'L':'M')+X(t)+' '+Y(o)+' '; co2+=(t?'L':'M')+X(t)+' '+Y(c)+' ';}
+  let ticks='';for(let t=0;t<=20;t+=5)ticks+=`<line x1="${X(t)}" y1="230" x2="${X(t)}" y2="235" stroke="#333"/><text x="${X(t)}" y="250" font-size="12" text-anchor="middle" fill="#333" font-family="Arial">${t}</text>`;
+  for(let v=0;v<=10;v+=2)ticks+=`<line x1="55" y1="${Y(v)}" x2="60" y2="${Y(v)}" stroke="#333"/><text x="50" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#333" font-family="Arial">${v}</text><line x1="60" y1="${Y(v)}" x2="460" y2="${Y(v)}" stroke="#e5e5e5"/>`;
+  return `<svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Évolution du dioxygène et du dioxyde de carbone dans une suspension de levures"><rect width="480" height="290" fill="#fff"/>${ticks}
+  <line x1="60" y1="20" x2="60" y2="230" stroke="#333" stroke-width="1.5"/><line x1="60" y1="230" x2="465" y2="230" stroke="#333" stroke-width="1.5"/>
+  <line x1="${X(10)}" y1="30" x2="${X(10)}" y2="230" stroke="#999" stroke-dasharray="5 4"/>
+  <path d="${o2}" fill="none" stroke="#c0392b" stroke-width="3"/><path d="${co2}" fill="none" stroke="#333" stroke-width="3"/>
+  <text x="${X(2)}" y="${Y(8.4)}" font-size="13" font-family="Arial" fill="#c0392b" font-weight="700">O₂</text>
+  <text x="${X(16)}" y="${Y(8.6)}" font-size="13" font-family="Arial" fill="#333" font-weight="700">CO₂</text>
+  <text x="260" y="278" font-size="12" text-anchor="middle" fill="#333" font-family="Arial">Temps (min) — glucose ajouté à t = 0</text>
+  <text x="14" y="125" font-size="12" fill="#333" font-family="Arial" transform="rotate(-90 14 125)" text-anchor="middle">Concentration (unités arbitraires)</text></svg>`;
+}
+
+const LEVELS=[
+{ id:1, name:"Je connais", medal:"bronze", minutes:20,
+  sub:"Vocabulaire, schémas du cours, reconnaissance des TP",
+  ex:[
+  {id:"1a",part:"p1",type:"legende",title:"Cellule végétale et cellule animale",
+   consigne:"Associe chaque numéro à la bonne structure. Les flèches des numéros 1 à 4 pointent vers les deux cellules.",
+   imgs:[{src:"img/cellules.jpg",cap:"Schéma du cours : comparaison d'une cellule végétale (à gauche) et d'une cellule animale (à droite)."}],
+   items:[["1","cytoplasme"],["2","noyau"],["3","réticulum endoplasmique"],["4","mitochondrie"],["5","vacuole"],["6","chloroplaste"],["7","paroi"]],
+   extra:["amyloplaste","membrane plasmique"],
+   explain:"La <b>paroi</b> et les <b>chloroplastes</b> n'existent que dans la cellule végétale. Noyau, cytoplasme et mitochondries sont présents dans les deux cellules."},
+  {id:"1b",part:"p1",type:"trous",title:"Les niveaux d'organisation du vivant",
+   consigne:"Touche un trou, puis touche le mot qui convient. Touche un mot déjà placé pour l'enlever.",
+   text:"Certains êtres vivants sont formés d'une seule cellule : ils sont [[unicellulaires]]. Les bactéries n'ont pas de noyau : elles sont dites [[procaryotes]]. Chez les organismes [[pluricellulaires]], les cellules spécialisées dans une même fonction s'assemblent en [[tissu]]. Une cellule spécialisée accomplit sa fonction grâce aux [[organites]] qu'elle contient et aux molécules qu'elle produit. Les [[chloroplastes]] sont le lieu de la photosynthèse. Les [[mitochondries]] produisent l'énergie nécessaire au fonctionnement des cellules. Entre les cellules, la [[matrice extracellulaire]] permet leur adhérence. Chez les végétaux, elle s'appelle la [[paroi]].",
+   extra:["eucaryotes","organes","amyloplastes","membrane"],
+   explain:"Exemple du cours : la cellule de réserve de la pomme de terre → organites : <b>amyloplastes</b> → molécule : <b>amidon</b>."},
+  {id:"1c",part:"p1",type:"legende",title:"Bilan : les échelles d'un organisme",
+   consigne:"Complète le schéma bilan du cours (bilan 1).",
+   imgs:[{src:"img/bilan.jpg",cap:"Schéma bilan du cours : du plant de tomate et de l'être humain jusqu'à la cellule."}],
+   items:[["1","organisme"],["2","organe"],["3","cellule"],["4","pluricellulaire"],["5","animal"],["6","végétal"]],
+   extra:["tissu","unicellulaire","organite"],
+   explain:"Un <b>organisme pluricellulaire</b>, animal ou végétal, est formé d'<b>organes</b>. Les organes sont formés de tissus, eux-mêmes formés de <b>cellules</b>."},
+  {id:"1d",part:"p1",type:"quiz",title:"Reconnais le TP !",
+   consigne:"Pour chaque image ou situation, choisis la bonne réponse.",
+   qs:[
+    {q:"TP 1 : une goutte d'eau iodée, d'abord jaune-orangé, devient bleu-violet à noir sur la pomme de terre. Elle révèle la présence…",o:["d'amidon","de glucose","d'ADN","de chlorophylle"],a:0},
+    {q:"TP 2 : sur la lame de pancréas, chaque cellule montre une petite tache foncée. C'est…",o:["le noyau","un amyloplaste","la paroi","un chloroplaste"],a:0},
+    {img:"img/tp3_amyloplaste.jpg",q:"TP 3 : cette image de microscope électronique montre…",o:["un amyloplaste d'une cellule de tubercule gardé à l'obscurité","un chloroplaste d'une feuille","une mitochondrie","un noyau"],a:0},
+    {img:"img/tp3_chloroplaste.jpg",q:"TP 3 : et celle-ci, après un séjour du tubercule à la lumière ?",o:["un chloroplaste","un amyloplaste","une vacuole","un chromosome"],a:0},
+    {img:"img/tp3_maquette.jpg",q:"TP 3 : cette maquette représente…",o:["une molécule d'ADN","un chromosome entier","une cellule","une mitochondrie"],a:0},
+    {q:"TP 4 : le bleu de bromothymol (BBT) devient bleu quand…",o:["le milieu manque de CO₂","le milieu est riche en CO₂","le milieu contient de l'amidon","la lumière est forte"],a:0}],
+   explain:"Eau iodée → <b>amidon</b> (bleu-violet à noir). BBT → <b>jaune</b> si beaucoup de CO₂ dissous, <b>bleu</b> si le milieu manque de CO₂."},
+  {id:"1e",part:"p2",type:"legende",title:"L'ADN, constituant des chromosomes",
+   consigne:"Légende le schéma du cours.",
+   imgs:[{src:"img/adn.jpg",cap:"Schéma du cours : « L'ADN : le constituant des chromosomes »."}],
+   items:[["1","filament d'ADN"],["2","chromosome (condensé, à 2 chromatides)"],["3","un brin"],["4","un nucléotide"],["5","la molécule d'ADN (double hélice)"]],
+   extra:["un gène","un allèle"],
+   explain:"Lors de la division cellulaire, le filament d'ADN se <b>condense</b> en chromosome, visible au microscope."},
+  {id:"1f",part:"p2",type:"trous",title:"La molécule d'ADN",
+   consigne:"Touche un trou, puis le mot qui convient.",
+   text:"L'ADN est une molécule formée de deux [[brins]] enroulés en [[double hélice]]. Chaque brin est une succession de [[nucléotides]]. Il en existe quatre types : à adénine (A), à thymine (T), à cytosine (C) et à [[guanine]] (G). L'information génétique est portée par l'ordre des nucléotides, c'est-à-dire la [[séquence]]. Sur les deux brins, A est toujours face à [[T]] et C toujours face à [[G]] : c'est la [[complémentarité]] des bases. Lors de la division cellulaire, l'ADN se condense en [[chromosomes]]. Nos cellules en possèdent [[46]].",
+   extra:["acides aminés","23","C","organites"],
+   explain:"Rappel : les <b>gènes</b> définissent nos caractères, les <b>allèles</b> (versions d'un gène) définissent leurs variations. 46 chromosomes = 23 paires."},
+  {id:"1g",part:"p3",type:"tri",title:"Trois voies métaboliques",
+   consigne:"Touche une étiquette, puis touche la voie métabolique qui lui correspond.",
+   cats:["Respiration cellulaire","Fermentation","Photosynthèse"],
+   items:[["A lieu dans les mitochondries",0],["Consomme du dioxygène",0],["Produit de l'eau et du CO₂ et beaucoup d'énergie",0],["Se déroule dans le cytoplasme, sans organite spécialisé",1],["Produit de l'éthanol (alcool) et du CO₂",1],["Fournit peu d'énergie pour la même quantité de glucose",1],["A lieu dans les chloroplastes",2],["Fabrique du glucose à partir de CO₂ et d'eau",2],["Rejette du dioxygène",2],["Utilise l'énergie lumineuse",2]],
+   explain:"Respiration et fermentation <b>dégradent</b> le glucose pour obtenir de l'énergie. La photosynthèse est une <b>synthèse</b> de glucose."},
+  {id:"1h",part:"p3",type:"quiz",title:"Le vocabulaire du métabolisme",
+   consigne:"Choisis la bonne définition.",
+   qs:[
+    {q:"Le métabolisme, c'est…",o:["l'ensemble des transformations moléculaires réalisées par les cellules","la vitesse à laquelle on digère","la division des cellules","l'ensemble des organes d'un être vivant"],a:0},
+    {q:"Une enzyme est…",o:["une molécule produite par les cellules vivantes, nécessaire à la réalisation d'une réaction","un organite qui produit de l'énergie","un sucre de réserve","un gène"],a:0},
+    {q:"Une cellule autotrophe…",o:["produit sa propre matière organique à partir de matière minérale","doit trouver du glucose dans son milieu","ne respire jamais","n'a pas de noyau"],a:0},
+    {q:"Une cellule hétérotrophe…",o:["doit trouver dans son milieu des molécules organiques comme le glucose","fabrique son glucose par photosynthèse","possède toujours des chloroplastes","n'a besoin de rien"],a:0},
+    {q:"Les végétaux chlorophylliens ont besoin…",o:["de lumière, de sels minéraux et de gaz (CO₂, O₂)","uniquement de glucose","uniquement d'eau","de lumière seulement"],a:0},
+    {q:"L'expression génétique, c'est…",o:["la façon dont les cellules utilisent les informations portées par les gènes","la copie de l'ADN avant la division","le nombre de chromosomes d'une cellule","la couleur des yeux"],a:0}],
+   explain:"Une <b>voie métabolique</b> est une succession de réactions biochimiques, chacune rendue possible par une <b>enzyme</b>."}
+  ]},
+{ id:2, name:"Je comprends les TP", medal:"argent", minutes:25,
+  sub:"Protocoles, observations et résultats des TP 1 à 4",
+  ex:[
+  {id:"2a",part:"p1",tp:"TP 1",type:"quiz",title:"TP 1 : le mystère de la poudre blanche",
+   consigne:"Problème : où, et sous quelle forme, la pomme de terre range-t-elle son amidon ?",
+   qs:[
+    {q:"Au microscope, les cellules de pomme de terre sont…",o:["polygonales et jointives (elles se touchent)","rondes et isolées les unes des autres","toutes de la même taille qu'une bactérie","invisibles sans coloration"],a:0},
+    {q:"Les petits grains ovales colorés en bleu-noir dans les cellules sont…",o:["des amyloplastes, qui contiennent de l'amidon","des noyaux","des chloroplastes","des bulles d'air"],a:0},
+    {q:"Oculaire × 10 et objectif × 40 : quel est le grossissement ?",o:["× 400","× 50","× 4 000","× 30"],a:0},
+    {q:"La fécule (poudre blanche) correspond…",o:["aux grains d'amidon séparés des cellules et séchés","aux parois des cellules broyées","à du sel contenu dans la pomme de terre","à de l'ADN"],a:0},
+    {q:"Ces cellules remplies d'amidon sont spécialisées dans…",o:["la mise en réserve","la photosynthèse","la digestion","le déplacement"],a:0}],
+   explain:"Carte d'enquête, TP 1 : la pomme de terre stocke son amidon sous forme de <b>grains</b>, dans les <b>amyloplastes</b> de ses cellules spécialisées dans la réserve."},
+  {id:"2b",part:"p1",tp:"TP 1",type:"legende",title:"TP 1 : le dessin d'observation",
+   consigne:"Légende ce dessin d'observation, comme au TP 1.",
+   imgs:[{svg:TP1_SVG,cap:"Modèle de dessin d'observation (TP 1)."}],
+   items:[["1","paroi"],["2","amyloplaste (contenant de l'amidon)"],["3","cellule"]],
+   extra:["noyau","chloroplaste","amidon"],
+   explain:"On légende « <b>amyloplaste</b> » et non « amidon » : on voit l'organite qui contient l'amidon."},
+  {id:"2c",part:"p1",tp:"TP 1",type:"vf",title:"TP 1 : les règles du dessin d'observation",
+   consigne:"Vrai ou faux ?",
+   items:[
+    ["Je dessine 2 ou 3 cellules seulement.",true,"On dessine peu de cellules, mais avec précision."],
+    ["Je colorie les amyloplastes en bleu pour faire comme au microscope.",false,"Le dessin se fait au crayon à papier, sans couleur."],
+    ["Je dessine aussi les bulles d'air pour être complet.",false,"Les bulles d'air ne font pas partie de l'objet observé."],
+    ["Mes traits de légende sont tirés à la règle, horizontaux, et ne se croisent pas.",true,"Ils pointent précisément la structure."],
+    ["Le titre indique l'objet observé, la coloration et le grossissement.",true,"Exemple : « Cellules de tubercule de pomme de terre colorées à l'eau iodée, MO × 100 »."],
+    ["Je dessine des éléments que je connais même si je ne les vois pas.",false,"On ne dessine que ce que l'on voit."]],
+   explain:"Un dessin d'observation est <b>fidèle</b> (seulement ce qu'on voit), <b>soigné</b> (crayon, traits nets) et <b>complet</b> (titre, légendes, grossissement)."},
+  {id:"2d",part:"p1",tp:"TP 2",type:"grille",title:"TP 2 : face-à-face au microscope",
+   consigne:"Compare une cellule de tubercule (doc. 1) et une cellule de pancréas (lame).",
+   cols:["Cellule de tubercule","Cellule de pancréas"],
+   rows:[
+    {t:"Forme",o:["Polygonale, grande","Arrondie ou irrégulière, plus petite"],a:[0,1]},
+    {t:"Noyau visible ?",o:["Oui, petite tache foncée","Non ou très difficilement (masqué par l'amidon)"],a:[1,0]},
+    {t:"Contenu observé",o:["Nombreux grains d'amidon colorés à l'eau iodée","Cytoplasme coloré, pas de grains d'amidon"],a:[0,1]},
+    {t:"Limite de la cellule",o:["Paroi : contour net, bien visible","Membrane fine, peu visible : pas de paroi"],a:[0,1]}],
+   explain:"Dans les deux cas, les cellules sont <b>jointives</b> et forment un tissu. Seule la cellule végétale a une <b>paroi</b>."},
+  {id:"2e",part:"p1",tp:"TP 2",type:"grille",title:"TP 2 : les organites",
+   consigne:"Pour chaque structure, indique si elle est présente ou absente.",
+   cols:["Cellule végétale (feuille)","Cellule animale"],
+   rows:[{t:"Noyau",a:[0,0]},{t:"Membrane plasmique",a:[0,0]},{t:"Paroi",a:[0,1]},{t:"Chloroplaste",a:[0,1]},{t:"Mitochondrie",a:[0,0]}],
+   opts:["Présent","Absent"],
+   explain:"Attention : les cellules du <b>tubercule</b> n'ont pas de chloroplastes. Elles stockent l'amidon dans des <b>amyloplastes</b>."},
+  {id:"2f",part:"p1",tp:"TP 2",type:"legende",title:"Les différentes échelles du vivant",
+   consigne:"Retrouve le nom de chaque niveau d'organisation.",
+   imgs:[{src:"img/echelles.jpg",cap:"Schéma du cours : les différentes échelles du vivant."}],
+   items:[["1","organe"],["2","tissu"],["3","cellule"],["4","organite"],["5","molécule"]],
+   extra:["organisme","nucléotide"],
+   explain:"Du plus grand au plus petit : organisme → <b>organe</b> → <b>tissu</b> → <b>cellule</b> → <b>organite</b> → <b>molécule</b> (ADN)."},
+  {id:"2g",part:"p1",tp:"TP 2",type:"tri",title:"TP 2 : du plus grand au plus petit",
+   consigne:"Range chaque objet sous son ordre de grandeur.",
+   cats:["10⁰ m","10⁻¹ m","10⁻⁴ m","10⁻⁵ m","10⁻⁶ m","10⁻⁹ m"],
+   items:[["Plant de pomme de terre (jusqu'à 1 m)",0],["Tubercule (quelques cm à 10 cm)",1],["Cellule de tubercule (0,1 à 0,2 mm)",2],["Cellule animale (10 à 30 µm)",3],["Mitochondrie (≈ 1 µm)",4],["Molécule d'ADN (diamètre 2 nm)",5]],
+   explain:"Rappels : 1 mm = 10⁻³ m ; 1 µm = 10⁻⁶ m ; 1 nm = 10⁻⁹ m."},
+  {id:"2h",part:"p1",tp:"TP 2",type:"num",title:"TP 2 : estimer la taille d'une cellule",
+   consigne:"Écris un nombre (virgule ou point acceptés).",
+   qs:[
+    {q:"Le champ du microscope mesure 1,8 mm de large. On compte 9 cellules alignées. Taille d'une cellule ?",a:0.2,tol:0.005,u:"mm"},
+    {q:"Convertis cette taille en micromètres (1 mm = 1 000 µm).",a:200,tol:1,u:"µm"},
+    {q:"Un tubercule mesure 8 cm (= 80 mm). Combien de cellules de 0,2 mm faut-il aligner sur sa longueur ?",a:400,tol:0.5,u:"cellules"}],
+   explain:"Taille d'une cellule = largeur du champ ÷ nombre de cellules : 1,8 ÷ 9 = <b>0,2 mm</b> = 2 × 10⁻⁴ m. Puis 80 ÷ 0,2 = <b>400</b> cellules."},
+  {id:"2i",part:"p2",tp:"TP 3",type:"legende",title:"TP 3 : qu'est-ce qui est vert ?",
+   consigne:"Légende les deux images de microscope électronique.",
+   imgs:[{src:"img/tp3_amyloplaste.jpg",cap:"Image A : amyloplaste (tubercule à l'obscurité)"},{src:"img/tp3_chloroplaste.jpg",cap:"Image B : chloroplaste (tubercule à la lumière). Barre = 1 µm"}],
+   items:[["A1","amidon"],["A2","membrane de l'amyloplaste"],["B1","amidon"],["B2","membrane du chloroplaste"],["B3","thylakoïde"]],
+   extra:["noyau","mitochondrie"],
+   explain:"Les cellules vertes sont <b>les mêmes cellules</b> qui ont changé : à la lumière, les amyloplastes se transforment en <b>chloroplastes</b>."},
+  {id:"2j",part:"p2",tp:"TP 3",type:"adn",title:"TP 3 : la complémentarité des bases",
+   consigne:"Écris le brin complémentaire : touche une case, puis une lettre.",
+   seqs:["ATGCCATTGACG","GGCTAATCGTAC"],
+   explain:"Règle d'association : <b>A avec T</b>, <b>C avec G</b>. Les deux brins ont des séquences différentes, et c'est l'ordre des nucléotides qui porte l'information."},
+  {id:"2k",part:"p2",tp:"TP 3",type:"quiz",title:"TP 3 : le tubercule a-t-il les gènes de la chlorophylle ?",
+   consigne:"Réponds comme dans le compte rendu du TP 3.",
+   qs:[
+    {q:"On compare la séquence du gène de la chlorophylle dans une cellule de feuille et dans une cellule de tubercule. Les séquences sont…",o:["identiques","complètement différentes","absentes dans le tubercule","plus courtes dans la feuille"],a:0},
+    {q:"Pourquoi ?",o:["Feuille et tubercule viennent de la même cellule-œuf : elles ont le même ADN","La lumière a copié le gène dans le tubercule","Le tubercule a reçu l'ADN de la feuille par la sève","C'est un hasard"],a:0},
+    {q:"La lumière a-t-elle modifié l'ADN du tubercule ?",o:["Non : les séquences sont toujours identiques","Oui : elle a ajouté un gène","Oui : elle a changé des nucléotides","Oui : elle a supprimé un chromosome"],a:0},
+    {q:"Qu'est-ce qui change entre l'obscurité et la lumière ?",o:["L'expression du gène : faible à l'obscurité, forte à la lumière","Le nombre de chromosomes","La séquence du gène","Le nombre de gènes"],a:0}],
+   explain:"Posséder un gène ne suffit pas : il doit être <b>exprimé</b>. À la lumière, le gène s'exprime et la chlorophylle est fabriquée."},
+  {id:"2l",part:"p3",tp:"TP 4",type:"grille",title:"TP 4 : qui consomme le CO₂ ?",
+   consigne:"Résultats attendus après plusieurs heures. Au départ, tous les tubes contiennent de l'eau riche en CO₂ et du BBT. Pour chaque tube, le CO₂ a-t-il été consommé ?",
+   imgs:[{svg:bbtSVG(),cap:"BBT : jaune = beaucoup de CO₂ dissous ; bleu = le milieu manque de CO₂."}],
+   cols:["Couleur finale","CO₂ consommé ?"],
+   rows:[
+    {t:"1. BBT seul (témoin), lumière",o:[["Jaune","Bleu"],["Oui","Non"]],a:[0,1]},
+    {t:"2. BBT + élodée, lumière",o:[["Jaune","Bleu"],["Oui","Non"]],a:[1,0]},
+    {t:"3. BBT + élodée, obscurité",o:[["Jaune","Bleu"],["Oui","Non"]],a:[0,1]},
+    {t:"4. BBT + tubercule, lumière",o:[["Jaune","Bleu"],["Oui","Non"]],a:[0,1]},
+    {t:"5. BBT + tubercule, obscurité",o:[["Jaune","Bleu"],["Oui","Non"]],a:[0,1]}],
+   explain:"Seule l'élodée <b>à la lumière</b> consomme du CO₂ : elle réalise la <b>photosynthèse</b>. À l'obscurité, l'élodée et le tubercule respirent et rejettent du CO₂ (le BBT reste jaune). Le témoin montre que le BBT seul ne change pas."},
+  {id:"2m",part:"p3",tp:"TP 4",type:"quiz",title:"TP 4 : où se fabrique l'amidon ?",
+   consigne:"Lot A : élodée 24 h à la lumière. Lot B : élodée 24 h à l'obscurité. Les feuilles sont colorées à l'eau iodée.",
+   qs:[
+    {q:"Dans le lot A, les chloroplastes sont colorés en bleu-noir. Cela montre que…",o:["les chloroplastes contiennent de l'amidon fabriqué à la lumière","les chloroplastes contiennent de l'ADN","l'eau iodée tue les cellules","les chloroplastes sont des amyloplastes"],a:0},
+    {q:"Dans le lot B, les chloroplastes ne sont pas colorés en bleu-noir. On en déduit que…",o:["la lumière est nécessaire pour fabriquer l'amidon","l'élodée n'a pas de chloroplastes","l'eau iodée ne fonctionne pas à l'obscurité","l'amidon est fabriqué la nuit"],a:0},
+    {q:"Pourquoi le tubercule (tube 4) ne consomme-t-il pas de CO₂ à la lumière ?",o:["Ses cellules n'ont pas de chloroplastes : il ne fait pas la photosynthèse","Il n'a pas de mitochondries","Il est mort","Le BBT est trop concentré"],a:0},
+    {q:"Le tube témoin sert à…",o:["montrer que le changement de couleur est dû à l'être vivant","colorer l'amidon","mesurer la température","nourrir l'élodée"],a:0}],
+   explain:"L'amidon est fabriqué dans les <b>chloroplastes</b> des feuilles, à la <b>lumière</b>, par photosynthèse."},
+  {id:"2n",part:"p3",tp:"TP 4",type:"ordre",title:"TP 4 : du feuillage au tubercule",
+   consigne:"Remets dans l'ordre le chemin de la matière dans le plant de pomme de terre (documents 2 et 3 du TP 4).",
+   items:["Les feuilles absorbent le CO₂ de l'air et captent la lumière","Dans les chloroplastes, la photosynthèse fabrique de la matière organique (sucres)","Ces sucres partent dans la sève élaborée sous forme de saccharose","La sève circule dans les tiges souterraines : les stolons","Arrivé dans le tubercule, le saccharose est transformé en amidon","L'amidon est stocké dans les amyloplastes"],
+   explain:"La feuille est <b>autotrophe</b>. Les cellules du tubercule, sans chloroplastes, sont <b>hétérotrophes</b> : elles reçoivent la matière organique fabriquée par les feuilles."}
+  ]},
+{ id:3, name:"Je raisonne", medal:"or", minutes:25,
+  sub:"Résoudre les problèmes des TP, analyser des documents, rédiger",
+  ex:[
+  {id:"3a",part:"p1",tp:"TP 2",type:"choix",title:"Raisonnement : des cellules construites comme les nôtres ?",
+   consigne:"Problème du TP 2 : les cellules de la pomme de terre sont-elles construites comme les nôtres ? Sélectionne tous les arguments justes, et seulement eux.",
+   o:[["Comme nos cellules, elles ont un noyau qui contient l'ADN",true],["Elles ont, comme nous, une membrane plasmique et un cytoplasme",true],["Elles possèdent des mitochondries, comme nos cellules",true],["Elles sont entourées d'une paroi, que nos cellules n'ont pas",true],["Les cellules des feuilles ont des chloroplastes, absents chez nous",true],["Les cellules végétales n'ont pas de noyau",false],["Nos cellules possèdent des chloroplastes",false],["Les cellules du tubercule possèdent des chloroplastes",false],["Seules les cellules animales ont des mitochondries",false]],
+   explain:"Bilan : <b>points communs</b> (noyau, membrane, cytoplasme, mitochondries) et <b>différences</b> (paroi, chloroplastes dans les feuilles). Chez les deux, des cellules semblables forment des tissus, qui forment des organes."},
+  {id:"3b",part:"p1",tp:"TP 2",type:"modele",title:"Je rédige : la réponse au problème du TP 2",
+   consigne:"Rédige en 3 à 4 phrases ta réponse au problème : « Les cellules de la pomme de terre sont-elles construites comme les nôtres ? » Puis compare avec la réponse modèle.",
+   words:["noyau","membrane","cytoplasme","mitochondrie","paroi","chloroplaste","tissu"],
+   model:"Les cellules de la pomme de terre sont construites <b>en partie</b> comme les nôtres. Comme nos cellules, elles possèdent un <b>noyau</b> (qui contient l'ADN), une <b>membrane plasmique</b>, un <b>cytoplasme</b> et des organites comme les <b>mitochondries</b>. Mais elles sont entourées d'une <b>paroi</b>, alors que nos cellules n'en ont pas et sont reliées par une matrice extracellulaire. Les cellules des feuilles possèdent des <b>chloroplastes</b>, absents chez nous. Chez la plante comme chez nous, des cellules semblables forment des <b>tissus</b>, qui forment des organes.",
+   checks:["J'ai répondu clairement au problème (oui / en partie / non).","J'ai cité au moins 3 points communs.","J'ai cité au moins 1 différence (paroi, chloroplastes).","J'ai fait des phrases complètes, avec un connecteur (comme, mais, alors que…)."]},
+  {id:"3c",part:"p2",tp:"TP 3",type:"ordre",title:"Raisonnement : pourquoi la pomme de terre verdit-elle ?",
+   consigne:"Remets les étapes du raisonnement du TP 3 dans l'ordre logique.",
+   items:["Constat : un tubercule laissé à la lumière verdit, ses amyloplastes se transforment en chloroplastes","Le tubercule possède bien le gène de la chlorophylle : sa séquence est identique à celle de la feuille","Ce sont les mêmes cellules, issues de la même cellule-œuf, avec le même ADN","La lumière n'a pas modifié l'ADN : les séquences restent identiques","À la lumière, l'expression du gène augmente et la chlorophylle est fabriquée","Conclusion : une cellule spécialisée n'exprime qu'une partie de son ADN"],
+   explain:"Toutes les cellules ont le même ADN, mais elles ne reçoivent pas les mêmes « ordres » : la <b>spécialisation</b> d'une cellule dépend des gènes qu'elle exprime."},
+  {id:"3d",part:"p2",type:"vf",title:"Même ADN, cellules différentes",
+   consigne:"Vrai ou faux ? Lis l'explication après correction.",
+   items:[
+    ["Toutes les cellules d'un même organisme ont le même nombre de chromosomes et les mêmes gènes.",true,"Elles sont toutes issues d'une unique cellule, la cellule-œuf : même caryotype."],
+    ["Un gène présent dans une cellule est forcément exprimé.",false,"Le tubercule possède le gène de la chlorophylle mais ne l'exprime qu'à la lumière."],
+    ["La spécialisation d'une cellule dépend des gènes qu'elle exprime.",true,"C'est la définition donnée dans le cours."],
+    ["Un gène exprimé permet la synthèse de molécules qui participent au fonctionnement de la cellule.",true,"Exemple : la chlorophylle dans les cellules exposées à la lumière."],
+    ["Les cellules du tubercule ont perdu les gènes de la chlorophylle.",false,"Les séquences du gène sont identiques dans la feuille et dans le tubercule."],
+    ["Une cellule de muscle et une cellule de pancréas d'une même personne ont des ADN différents.",false,"Même ADN, mais des gènes exprimés différents."]],
+   explain:"L'ADN est le « <b>chef d'orchestre</b> » : toutes les cellules ont la même partition, mais chacune ne joue que certaines parties."},
+  {id:"3e",part:"p3",type:"grille",title:"Bilan : ce que consomment et produisent les voies métaboliques",
+   consigne:"Complète le tableau-bilan du cours : chaque molécule est-elle consommée, produite, ou n'intervient pas ?",
+   cols:["Respiration cellulaire","Photosynthèse","Fermentation"],
+   rows:[{t:"Glucose",a:[0,1,0]},{t:"CO₂",a:[1,0,1]},{t:"O₂",a:[0,1,2]},{t:"Eau",a:[1,0,2]},{t:"Éthanol",a:[2,2,1]}],
+   opts:["Consommé","Produit","—"],
+   explain:"Respiration : glucose + O₂ → CO₂ + eau (+ beaucoup d'énergie). Photosynthèse : CO₂ + eau → glucose + O₂ (grâce à la lumière). Fermentation : glucose → CO₂ + éthanol (+ peu d'énergie)."},
+  {id:"3f",part:"p3",type:"legende",title:"La levure, une cellule hétérotrophe",
+   consigne:"Complète le schéma du cours.",
+   imgs:[{src:"img/levure.jpg",cap:"Schéma du cours : « Exemple de cellule hétérotrophe : la levure »."}],
+   items:[["1","respiration cellulaire"],["2","dans les mitochondries"],["3","fermentation"],["4","dans le cytoplasme"],["5","hétérotrophe"]],
+   extra:["photosynthèse","autotrophe","dans les chloroplastes"],
+   explain:"La levure est un organisme <b>unicellulaire hétérotrophe</b> : elle prélève le glucose dans son milieu, puis le dégrade par respiration (avec O₂) ou par fermentation (sans O₂)."},
+  {id:"3g",part:"p3",type:"quiz",title:"Analyse de document : des levures privées de dioxygène",
+   consigne:"Des levures sont placées dans un flacon fermé avec du glucose. On mesure le dioxygène (O₂) et le dioxyde de carbone (CO₂) dans le milieu. Données simulées pour l'exercice.",
+   imgs:[{svg:levureSVG(),cap:"Évolution de O₂ et de CO₂ dans une suspension de levures (données simulées)."}],
+   qs:[
+    {q:"Entre 0 et 10 min, l'O₂ diminue et le CO₂ augmente. Quelle voie métabolique est réalisée ?",o:["La respiration cellulaire","La photosynthèse","La fermentation seulement","Aucune"],a:0},
+    {q:"Après 10 min, il n'y a plus d'O₂ mais le CO₂ augmente encore. Quelle voie est alors réalisée ?",o:["La fermentation","La respiration cellulaire","La photosynthèse","La digestion"],a:0},
+    {q:"Quelle molécule devrait apparaître dans le flacon après 10 min ?",o:["De l'éthanol","Du dioxygène","De l'amidon","De la chlorophylle"],a:0},
+    {q:"Après 10 min, le CO₂ augmente moins vite. Une explication possible :",o:["La fermentation dégrade le glucose moins efficacement que la respiration","Les levures font la photosynthèse","Le glucose s'est transformé en O₂","Les levures ont perdu leur ADN"],a:0}],
+   explain:"Avec O₂ : <b>respiration</b> (mitochondries). Sans O₂ : <b>fermentation</b> (cytoplasme), qui produit du CO₂ et de l'éthanol mais moins d'énergie."},
+  {id:"3h",part:"p3",type:"vf",title:"Des échanges de matière à toutes les échelles",
+   consigne:"Observe le schéma du cours, puis réponds vrai ou faux.",
+   imgs:[{src:"img/ecosysteme.jpg",cap:"Schéma du cours : « Les échanges de matière à l'échelle de l'écosystème »."}],
+   items:[
+    ["Les organismes autotrophes rejettent du dioxygène grâce à la photosynthèse.",true,"Le dioxygène est le « déchet » de la photosynthèse."],
+    ["Les végétaux chlorophylliens ne respirent pas.",false,"Ils possèdent des mitochondries et respirent aussi, de jour comme de nuit."],
+    ["Les hétérotrophes obtiennent leurs molécules organiques en consommant d'autres êtres vivants.",true,"Ou en établissant des relations symbiotiques."],
+    ["Les sels minéraux (N, Mg, Ca…) sont prélevés dans le sol par les racines.",true,"Ils font partie des besoins nutritifs des végétaux."],
+    ["Le CO₂ rejeté par la respiration peut être utilisé par la photosynthèse.",true,"La matière circule entre les êtres vivants de l'écosystème."],
+    ["Les hétérotrophes fabriquent leur glucose à partir de la lumière.",false,"Ce sont les autotrophes qui font la photosynthèse."],
+    ["Arbres et champignons peuvent échanger de la matière grâce à une relation symbiotique.",true,"C'est l'exemple donné dans le cours."]],
+   explain:"Dans une plante, la matière circule entre les organes par les <b>vaisseaux conducteurs de sève</b>. Dans l'écosystème, elle circule entre <b>autotrophes</b> et <b>hétérotrophes</b>."},
+  {id:"3i",part:"p3",tp:"TP 4",type:"modele",title:"Je rédige : d'où vient l'amidon du tubercule ?",
+   consigne:"Réponds au problème du TP 4 en 3 phrases maximum, en utilisant les mots : photosynthèse, chloroplaste, feuille, sève, tubercule, amyloplaste, autotrophe, hétérotrophe. Les mots utilisés s'allument au fur et à mesure.",
+   words:["photosynthèse","chloroplaste","feuille","sève","tubercule","amyloplaste","autotrophe","hétérotrophe"],
+   model:"L'amidon du tubercule est fabriqué grâce à la <b>photosynthèse</b>, réalisée à la lumière dans les <b>chloroplastes</b> des cellules de la <b>feuille</b>, qui sont <b>autotrophes</b>. La matière organique produite est transportée par la <b>sève</b> élaborée, sous forme de saccharose, jusqu'au <b>tubercule</b>. Là, les cellules <b>hétérotrophes</b> du tubercule la transforment en amidon et la stockent dans leurs <b>amyloplastes</b>.",
+   checks:["J'ai dit où l'amidon est fabriqué (feuilles, chloroplastes).","J'ai expliqué comment il arrive au tubercule (sève, saccharose).","J'ai dit où il est stocké (amyloplastes).","J'ai utilisé correctement autotrophe et hétérotrophe."]},
+  {id:"3j",part:"p1",type:"trous",title:"Ma carte d'enquête complète",
+   consigne:"Termine l'enquête : complète une phrase-bilan pour chaque TP.",
+   text:"TP 1 : la pomme de terre stocke son amidon sous forme de [[grains]], dans les [[amyloplastes]] de ses cellules spécialisées dans la réserve. TP 2 : nos cellules et celles de la pomme de terre ont un noyau, un cytoplasme, une membrane et des [[mitochondries]], mais les cellules végétales ont en plus une [[paroi]]. TP 3 : toutes les cellules ont le même ADN, mais une cellule spécialisée n'en [[exprime]] qu'une partie. À la [[lumière]], le gène de la chlorophylle s'exprime dans le tubercule. TP 4 : l'amidon est fabriqué par [[photosynthèse]] dans les [[feuilles]], puis transporté par la [[sève]] jusqu'au tubercule.",
+   extra:["chloroplastes","racines","modifie","obscurité"],
+   explain:"Bravo, enquête résolue ! Relis bien ces 4 phrases : elles résument tout le chapitre."}
+  ]}
+];
+
+/* ============ ÉTAT (enregistré sur l'appareil seulement) ============ */
+const KEY="enquete-pdt-v1";
+let S=load();
+function blank(){return {start:null,name:"",ex:{},pos:{1:0,2:0,3:0}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ex)return Object.assign(blank(),s);}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ============ OUTILS ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e};
+function seeded(str){let h1=1779033703^str.length;for(let i=0;i<str.length;i++){h1=Math.imul(h1^str.charCodeAt(i),3432918353);h1=h1<<13|h1>>>19}return function(){h1=Math.imul(h1^h1>>>16,2246822507);h1=Math.imul(h1^h1>>>13,3266489909);let t=(h1^=h1>>>16)>>>0;return t/4294967296}}
+function shuffle(arr,seed){const a=arr.slice(),r=seeded(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const norm=s=>String(s??"").trim().toLowerCase();
+const fmt=n=>String(Math.round(n*10)/10).replace(".",",");
+
+function figure(img){
+  const f=h("figure");
+  if(img.svg){const d=h("div",{html:img.svg});f.append(d);d.firstElementChild.addEventListener("click",()=>zoom(img));}
+  else{const i=h("img",{src:img.src,alt:img.cap||"",loading:"lazy"});i.addEventListener("click",()=>zoom(img));f.append(i)}
+  if(img.cap)f.append(h("figcaption",{},img.cap));
+  return f;
+}
+function zoom(img){
+  const lb=h("div",{class:"lightbox",role:"dialog","aria-label":"Image agrandie",tabindex:"-1"});
+  if(img.svg)lb.append(h("div",{html:img.svg,style:"width:min(1100px,100%)"}));else lb.append(h("img",{src:img.src,alt:img.cap||""}));
+  lb.append(h("p",{},"Touche l'image pour fermer"));
+  lb.addEventListener("click",()=>lb.remove());document.addEventListener("keydown",function k(e){if(e.key==="Escape"){lb.remove();document.removeEventListener("keydown",k)}});
+  document.body.append(lb);lb.focus();
+}
+
+/* ============ TYPES D'EXERCICES ============
+ chaque fabrique renvoie {el, n (nb de points), get(), set(ans), grade()->[bool], mark(res), solve(), lock()} */
+const T={};
+
+T.legende=(ex)=>{
+  const choices=[...new Set(ex.items.map(i=>i[1]).concat(ex.extra||[]))].sort((a,b)=>a.localeCompare(b,"fr"));
+  const el=h("div");
+  if(ex.imgs){const g=h("div",{class:ex.imgs.length>1?"figs":""});ex.imgs.forEach(i=>g.append(figure(i)));el.append(g,h("p",{class:"hint-zoom"},"Touche une image pour l'agrandir."))}
+  const rows=h("div",{class:"rows"});const sels=[],marks=[],sols=[];
+  ex.items.forEach(([n],k)=>{
+    const s=h("select",{id:`s-${ex.id}-${k}`,"aria-label":"Numéro "+n},h("option",{value:""},"— choisir —"),choices.map(c=>h("option",{value:c},c)));
+    s.addEventListener("change",commit);
+    const m=h("span",{class:"mark"}),so=h("div",{class:"sol"});
+    sels.push(s);marks.push(m);sols.push(so);
+    rows.append(h("div",{class:"lrow"},h("span",{class:"num"},n),h("div",{},s,so),m));
+  });
+  el.append(rows);
+  return {el,n:ex.items.length,get:()=>sels.map(s=>s.value),set:a=>a&&a.forEach((v,i)=>sels[i].value=v||""),
+    grade:()=>sels.map((s,i)=>s.value===ex.items[i][1]),
+    mark:r=>r.forEach((ok,i)=>{sels[i].classList.toggle("is-ok",ok);sels[i].classList.toggle("is-ko",!ok);marks[i].textContent=ok?"✓":"✗";marks[i].style.color=ok?"var(--ok)":"var(--ko)"}),
+    solve:r=>r.forEach((ok,i)=>{if(!ok)sols[i].textContent="→ "+ex.items[i][1]}),
+    lock:()=>sels.forEach(s=>s.disabled=true)};
+};
+
+T.trous=(ex)=>{
+  const parts=ex.text.split(/\[\[(.+?)\]\]/);const answers=[];
+  const el=h("div"),box=h("div",{class:"trous"});const blanks=[];let active=0,locked=false;
+  parts.forEach((p,i)=>{if(i%2===0)box.append(p);else{const k=answers.length;answers.push(p);const b=h("button",{class:"blank",type:"button","aria-label":"Trou "+(k+1)},"");b.dataset.v="";b.addEventListener("click",()=>{if(locked)return;if(b.dataset.v){release(b.dataset.w);b.dataset.v="";b.textContent="";b.dataset.w=""}active=k;paint();commit()});blanks.push(b);box.append(b)}});
+  const bankWords=shuffle(answers.concat(ex.extra||[]),ex.id);
+  const bank=h("div",{class:"bank","aria-label":"Banque de mots"});const wbtn=[];
+  bankWords.forEach((w,i)=>{const b=h("button",{class:"word",type:"button"},w);b.addEventListener("click",()=>{if(locked||b.classList.contains("used"))return;place(i)});wbtn.push(b);bank.append(b)});
+  function release(wi){if(wi!==""&&wi!=null&&wbtn[wi])wbtn[wi].classList.remove("used")}
+  function place(i){let k=active;if(k==null||k>=blanks.length)k=blanks.findIndex(b=>!b.dataset.v);if(k<0)return;const b=blanks[k];if(b.dataset.v)release(b.dataset.w);b.dataset.v=bankWords[i];b.dataset.w=i;b.textContent=bankWords[i];wbtn[i].classList.add("used");
+    const nx=blanks.findIndex((x,j)=>j>k&&!x.dataset.v);active=nx>=0?nx:blanks.findIndex(x=>!x.dataset.v);paint();commit()}
+  function paint(){blanks.forEach((b,j)=>b.classList.toggle("act",j===active&&!locked))}
+  el.append(box,bank);paint();
+  return {el,n:answers.length,get:()=>blanks.map(b=>[b.dataset.v,b.dataset.w]),
+    set:a=>{if(!a)return;a.forEach(([v,w],k)=>{if(v){blanks[k].dataset.v=v;blanks[k].dataset.w=w;blanks[k].textContent=v;if(wbtn[w])wbtn[w].classList.add("used")}});active=blanks.findIndex(b=>!b.dataset.v);paint()},
+    grade:()=>blanks.map((b,k)=>norm(b.dataset.v)===norm(answers[k])),
+    mark:r=>r.forEach((ok,k)=>{blanks[k].classList.toggle("is-ok",ok);blanks[k].classList.toggle("is-ko",!ok)}),
+    solve:r=>r.forEach((ok,k)=>{if(!ok){blanks[k].textContent=(blanks[k].dataset.v?blanks[k].dataset.v+" → ":"")+answers[k]}}),
+    lock:()=>{locked=true;paint();bank.hidden=true}};
+};
+
+T.quiz=(ex)=>{
+  const el=h("div");if(ex.imgs)ex.imgs.forEach(i=>el.append(figure(i)));
+  const sel=ex.qs.map(()=>null);const btns=[];let locked=false;
+  ex.qs.forEach((q,qi)=>{
+    const order=shuffle(q.o.map((_,i)=>i),ex.id+qi);
+    const box=h("div",{class:"q"});
+    if(q.img){const f=figure({src:q.img});f.classList.add("qimg");box.append(f)}
+    box.append(h("p",{class:"qt"},q.q));
+    const opts=h("div",{class:"opts",role:"radiogroup"});btns[qi]={};
+    order.forEach(oi=>{const b=h("button",{type:"button",class:"opt",role:"radio","aria-checked":"false"},h("span",{class:"box"}),h("span",{},q.o[oi]));b.addEventListener("click",()=>{if(locked)return;sel[qi]=oi;paint();commit()});btns[qi][oi]=b;opts.append(b)});
+    box.append(opts);el.append(box);
+  });
+  function paint(){ex.qs.forEach((q,qi)=>Object.entries(btns[qi]).forEach(([oi,b])=>{const on=sel[qi]===+oi;b.classList.toggle("sel",on);b.setAttribute("aria-checked",on)}))}
+  return {el,n:ex.qs.length,get:()=>sel.slice(),set:a=>{if(a){a.forEach((v,i)=>sel[i]=v);paint()}},
+    grade:()=>ex.qs.map((q,i)=>sel[i]===q.a),
+    mark:r=>r.forEach((ok,qi)=>{Object.values(btns[qi]).forEach(b=>b.classList.remove("is-ok","is-ko"));if(sel[qi]!=null)btns[qi][sel[qi]].classList.add(ok?"is-ok":"is-ko")}),
+    solve:r=>r.forEach((ok,qi)=>{btns[qi][ex.qs[qi].a].classList.add("is-ok")}),
+    lock:()=>{locked=true}};
+};
+
+T.choix=(ex)=>{
+  const el=h("div");const order=shuffle(ex.o.map((_,i)=>i),ex.id);const sel=ex.o.map(()=>false);const btns=[];let locked=false;
+  const opts=h("div",{class:"opts"});
+  order.forEach(i=>{const b=h("button",{type:"button",class:"opt multi","aria-pressed":"false"},h("span",{class:"box"}),h("span",{},ex.o[i][0]));b.addEventListener("click",()=>{if(locked)return;sel[i]=!sel[i];paint();commit()});btns[i]=b;opts.append(b)});
+  el.append(opts);
+  function paint(){btns.forEach((b,i)=>{b.classList.toggle("sel",sel[i]);b.setAttribute("aria-pressed",sel[i])})}
+  return {el,n:ex.o.length,get:()=>sel.slice(),set:a=>{if(a){a.forEach((v,i)=>sel[i]=v);paint()}},
+    grade:()=>ex.o.map((o,i)=>sel[i]===o[1]),
+    mark:r=>r.forEach((ok,i)=>{btns[i].classList.remove("is-ok","is-ko");if(!ok)btns[i].classList.add("is-ko");else if(sel[i])btns[i].classList.add("is-ok")}),
+    solve:()=>ex.o.forEach((o,i)=>{btns[i].classList.remove("is-ok","is-ko");btns[i].classList.add(o[1]?"is-ok":"is-ko");if(!o[1])btns[i].style.opacity=.6}),
+    lock:()=>{locked=true}};
+};
+
+T.vf=(ex)=>{
+  const el=h("div");if(ex.imgs)ex.imgs.forEach(i=>el.append(figure(i)));
+  const rows=h("div",{class:"rows"});const sel=ex.items.map(()=>null);const ui=[];let locked=false;
+  ex.items.forEach(([t,v,why],i)=>{
+    const bv=h("button",{type:"button","aria-pressed":"false"},"Vrai"),bf=h("button",{type:"button","aria-pressed":"false"},"Faux");
+    const w=h("div",{class:"why",hidden:true},why);
+    const row=h("div",{class:"vf"},h("div",{},t),h("div",{class:"bt"},bv,bf),w);
+    bv.addEventListener("click",()=>{if(locked)return;sel[i]=true;paint();commit()});bf.addEventListener("click",()=>{if(locked)return;sel[i]=false;paint();commit()});
+    ui.push({row,bv,bf,w});rows.append(row);
+  });
+  el.append(rows);
+  function paint(){ui.forEach((u,i)=>{u.bv.classList.toggle("sel",sel[i]===true);u.bf.classList.toggle("sel",sel[i]===false);u.bv.setAttribute("aria-pressed",sel[i]===true);u.bf.setAttribute("aria-pressed",sel[i]===false)})}
+  return {el,n:ex.items.length,get:()=>sel.slice(),set:a=>{if(a){a.forEach((v,i)=>sel[i]=v);paint()}},
+    grade:()=>ex.items.map((it,i)=>sel[i]===it[1]),
+    mark:r=>r.forEach((ok,i)=>{ui[i].row.classList.toggle("is-ok",ok);ui[i].row.classList.toggle("is-ko",!ok)}),
+    solve:()=>ui.forEach((u,i)=>{u.w.hidden=false;u.w.prepend(h("b",{},(ex.items[i][1]?"Vrai. ":"Faux. ")))}),
+    lock:()=>{locked=true}};
+};
+
+T.tri=(ex)=>{
+  const el=h("div");const place=ex.items.map(()=>null);let picked=null,locked=false;
+  const order=shuffle(ex.items.map((_,i)=>i),ex.id);
+  const pool=h("div",{class:"pool","aria-label":"Étiquettes à classer"});
+  const cats=h("div",{class:"cats"});const catBoxes=ex.cats.map((c,ci)=>{const b=h("div",{class:"cat",role:"button",tabindex:"0","aria-label":"Ranger dans "+c},h("h3",{},c));b.addEventListener("click",e=>{if(e.target.closest(".item"))return;drop(ci)});b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();drop(ci)}});cats.append(b);return b});
+  const chips=ex.items.map(([t],i)=>{const b=h("button",{type:"button",class:"item"},t);b.addEventListener("click",()=>{if(locked)return;if(place[i]!=null&&picked!==i){place[i]=null;picked=i}else picked=picked===i?null:i;paint();commit()});return b});
+  function drop(ci){if(locked||picked==null)return;place[picked]=ci;picked=null;paint();commit()}
+  const emptyMsg=h("span",{style:"color:var(--muted);font-size:.9rem"},"Toutes les étiquettes sont rangées. Touche une étiquette pour la déplacer.");pool.append(emptyMsg);
+  function paint(){order.forEach(i=>{const b=chips[i];b.classList.toggle("sel",picked===i);(place[i]==null?pool:catBoxes[place[i]]).append(b)});catBoxes.forEach(c=>c.classList.toggle("target",picked!=null));emptyMsg.hidden=place.some(v=>v==null)}
+  el.append(h("p",{class:"hint-zoom"},"1. Touche une étiquette.  2. Touche la case où la ranger."),pool,cats);paint();
+  return {el,n:ex.items.length,get:()=>place.slice(),set:a=>{if(a){a.forEach((v,i)=>place[i]=v);paint()}},
+    grade:()=>ex.items.map((it,i)=>place[i]===it[1]),
+    mark:r=>r.forEach((ok,i)=>{chips[i].classList.toggle("is-ok",ok);chips[i].classList.toggle("is-ko",!ok)}),
+    solve:r=>r.forEach((ok,i)=>{if(!ok){place[i]=ex.items[i][1];chips[i].append(h("span",{class:"sol"}," (corrigé)"))}paint()}),
+    lock:()=>{locked=true;picked=null;paint()}};
+};
+
+T.ordre=(ex)=>{
+  const el=h("div");let ord=shuffle(ex.items.map((_,i)=>i),ex.id);if(ord.every((v,i)=>v===i))ord.reverse();let locked=false;
+  const list=h("div",{class:"rows"});let res=null;
+  function paint(){list.textContent="";ord.forEach((it,pos)=>{
+    const up=h("button",{type:"button","aria-label":"Monter",disabled:pos===0||locked},"↑"),dn=h("button",{type:"button","aria-label":"Descendre",disabled:pos===ord.length-1||locked},"↓");
+    up.addEventListener("click",()=>{[ord[pos-1],ord[pos]]=[ord[pos],ord[pos-1]];res=null;paint();commit()});dn.addEventListener("click",()=>{[ord[pos+1],ord[pos]]=[ord[pos],ord[pos+1]];res=null;paint();commit()});
+    const row=h("div",{class:"ord"},h("span",{class:"n"},pos+1),h("div",{},ex.items[it]),h("div",{class:"mv"},up,dn));
+    if(res){row.classList.add(res[pos]?"is-ok":"is-ko")}
+    list.append(row)})}
+  el.append(list);paint();
+  return {el,n:ex.items.length,get:()=>ord.slice(),set:a=>{if(a&&a.length===ord.length){ord=a.slice();paint()}},
+    grade:()=>ord.map((v,i)=>v===i),mark:r=>{res=r;paint()},
+    solve:()=>{ord=ex.items.map((_,i)=>i);res=ord.map(()=>true);paint()},lock:()=>{locked=true;paint()}};
+};
+
+T.grille=(ex)=>{
+  const el=h("div");if(ex.imgs)ex.imgs.forEach(i=>el.append(figure(i)));
+  const tw=h("div",{class:"tablewrap"});const t=h("table",{class:"g"});
+  t.append(h("thead",{},h("tr",{},h("th",{},""),ex.cols.map(c=>h("th",{scope:"col"},c)))));
+  const tb=h("tbody");const sels=[];const sols=[];
+  ex.rows.forEach((r,ri)=>{const tr=h("tr",{},h("th",{scope:"row"},r.t));
+    ex.cols.forEach((c,ci)=>{const opts=Array.isArray(r.o&&r.o[0])?r.o[ci]:(r.o||ex.opts);
+      const s=h("select",{id:`g-${ex.id}-${ri}-${ci}`,"aria-label":r.t+" — "+c},h("option",{value:""},"— choisir —"),opts.map((o,oi)=>h("option",{value:oi},o)));
+      s.addEventListener("change",commit);const so=h("div",{class:"sol"});sels.push({s,a:r.a[ci],opts,so});tr.append(h("td",{},s,so))});
+    tb.append(tr)});
+  t.append(tb);tw.append(t);el.append(tw);
+  return {el,n:sels.length,get:()=>sels.map(x=>x.s.value),set:a=>a&&a.forEach((v,i)=>sels[i].s.value=v??""),
+    grade:()=>sels.map(x=>x.s.value!==""&&+x.s.value===x.a),
+    mark:r=>r.forEach((ok,i)=>{sels[i].s.classList.toggle("is-ok",ok);sels[i].s.classList.toggle("is-ko",!ok)}),
+    solve:r=>r.forEach((ok,i)=>{if(!ok)sels[i].so.textContent="→ "+sels[i].opts[sels[i].a]}),
+    lock:()=>sels.forEach(x=>x.s.disabled=true)};
+};
+
+T.adn=(ex)=>{
+  const comp={A:"T",T:"A",C:"G",G:"C"};const el=h("div");const cells=[];let act=0,locked=false;
+  ex.seqs.forEach((seq,si)=>{
+    el.append(h("p",{style:"margin:12px 0 2px;font-weight:700"},`Séquence ${si+1}`));
+    el.append(h("div",{class:"strand","aria-label":"Brin donné"},[...seq].map(b=>h("span",{class:"base given b"+b},b))));
+    const row=h("div",{class:"strand","aria-label":"Brin complémentaire"});
+    [...seq].forEach(b=>{const k=cells.length;const c=h("button",{type:"button",class:"base inp","aria-label":"Case "+(k+1)},"");c.addEventListener("click",()=>{if(locked)return;act=k;paint()});cells.push({c,a:comp[b],si,v:""});row.append(c)});
+    el.append(row);
+  });
+  const pad=h("div",{class:"pad"},["A","T","C","G"].map(L=>{const b=h("button",{type:"button",class:"b"+L},L);b.addEventListener("click",()=>put(L));return b}),
+    (()=>{const b=h("button",{type:"button","aria-label":"Effacer"},"⌫");b.addEventListener("click",()=>{if(locked)return;cells[act].v="";paint();commit()});b.style.width="auto";b.style.padding="0 14px";return b})());
+  el.append(pad);
+  function put(L){if(locked)return;cells[act].v=L;if(act<cells.length-1)act++;paint();commit()}
+  function paint(){cells.forEach((x,k)=>{x.c.textContent=x.v;x.c.className="base inp"+(x.v?" b"+x.v:"")+(k===act&&!locked?" act":"")+(x.st?" "+x.st:"")})}
+  paint();
+  const per=()=>ex.seqs.map((_,si)=>cells.filter(x=>x.si===si).every(x=>x.v===x.a));
+  return {el,n:ex.seqs.length,get:()=>cells.map(x=>x.v),set:a=>{if(a){a.forEach((v,i)=>cells[i].v=v);paint()}},
+    grade:per,mark:()=>{cells.forEach(x=>x.st=x.v===x.a?"is-ok":"is-ko");paint()},
+    solve:()=>{cells.forEach(x=>{if(x.v!==x.a){x.v=x.a;x.st="is-ok"}});paint()},lock:()=>{locked=true;pad.hidden=true;paint()}};
+};
+
+T.num=(ex)=>{
+  const el=h("div");const ins=[],sols=[];
+  ex.qs.forEach((q,i)=>{const inp=h("input",{id:`n-${ex.id}-${i}`,type:"text",inputmode:"decimal",autocomplete:"off","aria-label":q.q});inp.addEventListener("input",commit);const so=h("span",{class:"sol"});ins.push(inp);sols.push(so);
+    el.append(h("div",{class:"numq"},h("div",{},q.q),h("div",{class:"in"},inp,h("span",{},q.u),so)))});
+  const val=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."));
+  return {el,n:ex.qs.length,get:()=>ins.map(i=>i.value),set:a=>a&&a.forEach((v,i)=>ins[i].value=v||""),
+    grade:()=>ex.qs.map((q,i)=>Math.abs(val(ins[i].value)-q.a)<=q.tol),
+    mark:r=>r.forEach((ok,i)=>{ins[i].classList.toggle("is-ok",ok);ins[i].classList.toggle("is-ko",!ok)}),
+    solve:r=>r.forEach((ok,i)=>{if(!ok)sols[i].textContent="→ "+fmt(ex.qs[i].a)+" "+ex.qs[i].u}),
+    lock:()=>ins.forEach(i=>i.disabled=true)};
+};
+
+T.modele=(ex)=>{
+  const el=h("div");const ta=h("textarea",{id:"t-"+ex.id,placeholder:"Écris ta réponse ici…","aria-label":"Ta réponse"});
+  const words=h("div",{class:"words"},ex.words.map(w=>h("span",{"data-w":w},w)));
+  const stem=w=>norm(w).normalize("NFD").replace(/[̀-ͯ]/g,"").slice(0,Math.max(5,w.length-2));
+  function scan(){const t=norm(ta.value).normalize("NFD").replace(/[̀-ͯ]/g,"");words.querySelectorAll("span").forEach(s=>s.classList.toggle("on",t.includes(stem(s.dataset.w))))}
+  ta.addEventListener("input",()=>{scan();commit()});
+  el.append(ta,h("div",{style:"font-size:.85rem;color:var(--muted);margin-top:8px"},"Mots-clés utilisés :"),words);
+  const res=h("div",{hidden:true},h("h3",{style:"font-size:1.05rem;margin-top:10px"},"Réponse modèle"),h("div",{class:"model",html:ex.model}),h("h3",{style:"font-size:1.05rem"},"Je vérifie ma réponse"),
+    ex.checks.map((c,i)=>h("label",{class:"check"},h("input",{type:"checkbox",id:`c-${ex.id}-${i}`}),h("span",{},c))));
+  el.append(res);
+  return {el,n:0,self:true,get:()=>ta.value,set:a=>{ta.value=a||"";scan()},grade:()=>[],mark:()=>{},solve:()=>{res.hidden=false},lock:()=>{ta.readOnly=true},
+    ready:()=>ta.value.trim().length>=40};
+};
+
+/* ============ RENDU ============ */
+let commit=()=>{};
+const app=$("#app");
+function totalPts(){let s=0;for(const k in S.ex)s+=S.ex[k].score||0;return s}
+function lvStats(L){let got=0,max=0,done=0;L.ex.forEach(e=>{const st=S.ex[e.id];const n=weight(e);max+=n;if(st){got+=st.score||0;if(st.done)done++}});return{got,max,done,pct:max?got/max:0,total:L.ex.length,complete:done===L.ex.length}}
+function weight(e){if(e.type==="modele")return 0;if(e.type==="legende"||e.type==="ordre"||e.type==="tri")return e.items.length;if(e.type==="trous")return(e.text.match(/\[\[/g)||[]).length;if(e.type==="quiz"||e.type==="num")return e.qs.length;if(e.type==="vf")return e.items.length;if(e.type==="choix")return e.o.length;if(e.type==="grille")return e.rows.length*e.cols.length;if(e.type==="adn")return e.seqs.length;return 0}
+const BADGE_MIN=0.8;
+function unlocked(L){return L.id===1||lvStats(LEVELS[L.id-2]).complete}
+
+function medalSVG(kind,on=true){
+  const col={bronze:"var(--bronze)",argent:"var(--argent)",or:"var(--or)",expert:"var(--chloro)"}[kind];
+  const icon={bronze:'<circle cx="44" cy="44" r="11" fill="none" stroke="#fff" stroke-width="4"/><line x1="52" y1="52" x2="62" y2="62" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+    argent:'<rect x="44" y="28" width="10" height="24" rx="3" fill="#fff" transform="rotate(-20 49 40)"/><rect x="34" y="62" width="32" height="5" rx="2" fill="#fff"/><path d="M40 62 q0 -12 12 -12" stroke="#fff" stroke-width="4" fill="none"/><circle cx="56" cy="52" r="3" fill="#fff"/>',
+    or:'<path d="M50 26 a14 14 0 0 1 8 25 v5 h-16 v-5 a14 14 0 0 1 8 -25z" fill="#fff"/><rect x="43" y="60" width="14" height="4" rx="2" fill="#fff"/><rect x="45" y="66" width="10" height="3" rx="1.5" fill="#fff"/>',
+    expert:'<ellipse cx="50" cy="50" rx="18" ry="14" fill="#fff"/><path d="M50 36 q4 -10 12 -8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="44" cy="47" r="2.2" fill="var(--chloro)"/><circle cx="55" cy="54" r="2" fill="var(--chloro)"/>'}[kind];
+  return `<svg class="medal ${on?"":"off"}" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 2 L42 30 L50 22 L58 30 L70 2 Z" fill="${col}" opacity=".55"/><circle cx="50" cy="52" r="38" fill="${col}"/><circle cx="50" cy="52" r="31" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>${icon}</svg>`;
+}
+
+function renderHome(){
+  commit=()=>{};app.textContent="";
+  app.append(h("section",{class:"hero"},
+    h("div",{class:"eyebrow"},"SVT Seconde · Thème 1 · Chapitre 1"),
+    h("h1",{},"L'organisation structurale et fonctionnelle du vivant"),
+    h("p",{},"Révise tout le chapitre en autonomie avec le cours et les TP 1 à 4 de l'enquête sur la pomme de terre. Chaque réponse est corrigée tout de suite. Réussis au moins 80 % d'un niveau pour gagner son badge.")));
+  app.append(h("div",{class:"rules"},
+    h("div",{class:"rule"},h("b",{},"⏱ 1 h 10 conseillée"),"Le chrono démarre quand tu commences. Il ne bloque rien."),
+    h("div",{class:"rule"},h("b",{},"2 essais par exercice"),"Bon du 1er coup : 1 point. Corrigé au 2e essai : ½ point. Ensuite, la correction s'affiche."),
+    h("div",{class:"rule"},h("b",{},"3 niveaux à débloquer"),"Termine tous les exercices d'un niveau pour ouvrir le suivant.")));
+  const lv=h("div",{class:"levels"});
+  LEVELS.forEach(L=>{const st=lvStats(L);const un=unlocked(L);const got=st.complete&&st.pct>=BADGE_MIN;
+    const parts=[...new Set(L.ex.map(e=>e.part))];
+    const card=h("div",{class:"level"+(un?"":" locked")},
+      h("div",{html:medalSVG(L.medal,got)}),
+      h("div",{style:"min-width:0"},h("div",{class:"tag"},`Niveau ${L.id} · badge ${L.medal}`),h("h2",{style:"margin-top:6px"},L.name),
+        h("div",{class:"meta"},`${L.sub} · ${L.ex.length} exercices · ≈ ${L.minutes} min`),
+        h("div",{class:"parts"},parts.map(p=>h("span",{class:"tag "+p},PARTS[p]))),
+        h("div",{class:"bar-prog"},h("i",{style:`width:${Math.round(st.done/st.total*100)}%`})),
+        h("div",{class:"meta"},st.done?`${st.done}/${st.total} terminés · ${fmt(st.got)}/${st.max} pts (${Math.round(st.pct*100)} %)`:"Pas encore commencé")),
+      h("div",{class:"go"},un?h("button",{class:"btn"+(st.done?" ghost":""),type:"button",onclick:()=>go("niveau-"+L.id)},st.complete?"Revoir":st.done?"Continuer":"Commencer"):h("span",{class:"meta"},"🔒 Termine le niveau "+(L.id-1))));
+    lv.append(card)});
+  app.append(lv);
+  app.append(h("div",{style:"display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"},h("button",{class:"btn green",type:"button",onclick:()=>go("bilan")},"Voir mon bilan et mes badges")));
+  app.append(footer());
+}
+
+function renderLevel(L){
+  if(!unlocked(L)){go("accueil");return}
+  if(!S.start){S.start=Date.now();save()}
+  app.textContent="";
+  const pos=Math.min(S.pos[L.id]||0,L.ex.length-1);
+  const ex=L.ex[pos];
+  const head=h("div",{class:"lvhead"},h("div",{class:"tag"},`Niveau ${L.id} · ${L.name}`),h("h1",{},`Exercice ${pos+1} sur ${L.ex.length}`));
+  const dots=h("div",{class:"dots",role:"navigation","aria-label":"Exercices du niveau"});
+  L.ex.forEach((e,i)=>{const st=S.ex[e.id];const cls="dot"+(i===pos?" cur":"")+(st&&st.done?(e.type==="modele"||st.score>=weight(e)*0.8?" done":" mid"):"");
+    dots.append(h("button",{class:cls,type:"button","aria-label":"Exercice "+(i+1),onclick:()=>{S.pos[L.id]=i;save();renderLevel(L);scrollTo(0,0)}},String(i+1)))});
+  head.append(dots);app.append(head);
+
+  const st=S.ex[ex.id]||(S.ex[ex.id]={tries:0,score:0,done:false,ans:null,first:0});
+  const w=T[ex.type](ex);
+  const card=h("article",{class:"card"});
+  const top=h("div",{class:"top"},h("span",{class:"tag "+ex.part},PARTS[ex.part]),ex.tp?h("span",{class:"tag tp"},ex.tp):null,h("span",{class:"pts"},w.n?`${w.n} point${w.n>1?"s":""}`:"auto-évaluation"));
+  card.append(top,h("h2",{},ex.title),h("p",{class:"consigne"},ex.consigne),w.el);
+  const foot=h("div",{class:"foot"});const fb=h("div",{class:"fb",hidden:true});const exp=h("div",{class:"explain",hidden:true,html:ex.explain?("💡 "+ex.explain):""});
+  const checkBtn=h("button",{class:"btn",type:"button"},"Vérifier");
+  foot.append(checkBtn,fb,exp);card.append(foot);app.append(card);
+
+  const prev=h("button",{class:"btn ghost",type:"button",disabled:pos===0,onclick:()=>{S.pos[L.id]=pos-1;save();renderLevel(L);scrollTo(0,0)}},"← Précédent");
+  const last=pos===L.ex.length-1;
+  const next=h("button",{class:"btn ghost",type:"button",onclick:()=>{if(last){go(lvStats(L).complete?"bilan":"accueil")}else{S.pos[L.id]=pos+1;save();renderLevel(L);scrollTo(0,0)}}},last?"Terminer le niveau →":"Suivant →");
+  app.append(h("div",{class:"nav"},prev,next));
+
+  if(st.ans!=null)w.set(st.ans);
+  commit=()=>{st.ans=w.get();save();if(w.self)checkBtn.disabled=!w.ready()};
+  if(w.self){checkBtn.textContent="Comparer avec la réponse modèle";checkBtn.disabled=!w.ready()}
+
+  function finish(res){st.done=true;w.lock();w.solve(res||[]);exp.hidden=!ex.explain;checkBtn.hidden=true;save();updateBar();
+    if(lvStats(L).complete&&!S["notif"+L.id]){S["notif"+L.id]=1;save();const s=lvStats(L);fb.hidden=false;
+      fb.className="fb "+(s.pct>=BADGE_MIN?"ok":"mid");fb.textContent=(fb.textContent?fb.textContent+" ":"")+(s.pct>=BADGE_MIN?`🏅 Niveau terminé : ${Math.round(s.pct*100)} %, badge ${L.medal} gagné !`:`Niveau terminé : ${Math.round(s.pct*100)} %. Il faut 80 % pour le badge. Tu pourras recommencer ce niveau depuis ton bilan.`)}}
+  function feedback(res){const ok=res.filter(Boolean).length,n=res.length;fb.hidden=false;
+    if(ok===n){fb.className="fb ok";fb.textContent=st.tries===1?`Parfait ! ${ok}/${n} du premier coup.`:`Bien corrigé ! ${ok}/${n}.`}
+    else if(st.tries===1){fb.className="fb mid";fb.textContent=`${ok}/${n} juste. Corrige les réponses en rouge, puis vérifie à nouveau (2e essai).`}
+    else{fb.className="fb ko";fb.textContent=`${ok}/${n} juste. Regarde la correction en vert et lis l'explication.`}}
+
+  if(st.done){if(w.self){w.lock();w.solve();checkBtn.hidden=true;exp.hidden=!ex.explain}else{const r=w.grade();w.mark(r);feedback(r);finish(r)}}
+  else if(st.tries===1){const r=w.grade();w.mark(r);fb.hidden=false;fb.className="fb mid";fb.textContent=`2e essai : corrige les réponses en rouge.`;checkBtn.textContent="Vérifier (2e essai)"}
+
+  checkBtn.addEventListener("click",()=>{
+    if(w.self){st.done=true;st.tries=1;finish();return}
+    const r=w.grade();const ok=r.filter(Boolean).length;st.tries++;
+    if(st.tries===1){st.first=ok;st.score=ok}else{st.score=st.first+0.5*Math.max(0,ok-st.first)}
+    w.mark(r);feedback(r);
+    if(ok===r.length||st.tries>=2)finish(r);else checkBtn.textContent="Vérifier (2e essai)";
+    st.ans=w.get();save();updateBar();
+  });
+}
+
+function renderBilan(){
+  commit=()=>{};app.textContent="";
+  const stats=LEVELS.map(lvStats);const badges=LEVELS.map((L,i)=>stats[i].complete&&stats[i].pct>=BADGE_MIN);const expert=badges.every(Boolean);
+  const el=S.start?Math.floor((Date.now()-S.start)/1000):0;
+  app.append(h("section",{class:"hero"},h("div",{class:"eyebrow"},"Mon bilan"),h("h1",{},"Mes badges"),h("p",{},"Montre cet écran à ton professeur. Ton prénom et tes résultats restent sur cet appareil : rien n'est envoyé.")));
+  const nameIn=h("input",{id:"prenom",type:"text",placeholder:"Mon prénom",value:S.name||"",autocomplete:"off","aria-label":"Prénom"});
+  nameIn.addEventListener("input",()=>{S.name=nameIn.value;save();certName.textContent=S.name||"Élève"});
+  const certName=h("span",{},S.name||"Élève");
+  const b=h("div",{class:"bilan"});
+  b.append(h("div",{class:"namebox"},h("label",{for:"prenom"},"Prénom :"),nameIn));
+  const cert=h("div",{class:"cert"},h("h2",{},certName," · Chapitre 1"),
+    h("div",{class:"row"},h("span",{},"📅 "+new Date().toLocaleDateString("fr-FR")),h("span",{},"⏱ "+mmss(el)+" de travail"),h("span",{},"★ "+fmt(totalPts())+" points")));
+  const bd=h("div",{class:"badges",style:"margin-top:14px"});
+  LEVELS.forEach((L,i)=>{const s=stats[i];bd.append(h("div",{class:"bd"},h("div",{html:medalSVG(L.medal,badges[i])}),h("div",{style:"font-weight:700"},`Niveau ${L.id} · ${L.name}`),
+    h("div",{class:"s"},s.done?Math.round(s.pct*100)+" %":"—"),h("div",{class:"meta",style:"color:var(--muted);font-size:.9rem"},badges[i]?"Badge "+L.medal+" obtenu":s.complete?"Badge non obtenu (80 % requis)":`${s.done}/${s.total} exercices terminés`)))});
+  bd.append(h("div",{class:"bd"},h("div",{html:medalSVG("expert",expert)}),h("div",{style:"font-weight:700"},"Expert·e du chapitre"),h("div",{class:"s"},expert?"✓":"—"),h("div",{style:"color:var(--muted);font-size:.9rem"},"Les 3 badges obtenus")));
+  cert.append(bd);b.append(cert);
+  // revoir les points faibles
+  const weak=[];LEVELS.forEach(L=>L.ex.forEach(e=>{const st=S.ex[e.id];const n=weight(e);if(st&&st.done&&n&&st.score<n*0.8)weak.push([L,e,st,n])}));
+  if(weak.length){b.append(h("div",{class:"card"},h("h2",{},"À retravailler"),h("p",{class:"consigne"},"Ces exercices ont été réussis à moins de 80 %. Relis la correction et la partie du cours correspondante."),
+    h("div",{class:"rows"},weak.map(([L,e,st,n])=>h("button",{class:"item",type:"button",onclick:()=>{S.pos[L.id]=L.ex.indexOf(e);save();go("niveau-"+L.id)}},`Niveau ${L.id} · ${e.title} · ${fmt(st.score)}/${n} · ${PARTS[e.part]}`)))))}
+  // recommencer un niveau
+  const redo=h("div",{class:"card"},h("h2",{},"Recommencer"),h("p",{class:"consigne"},"Tu peux refaire un niveau pour améliorer ton score. Les réponses de ce niveau seront effacées."));
+  const zone=h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"});
+  LEVELS.forEach(L=>{if(lvStats(L).done)zone.append(h("button",{class:"btn ghost small",type:"button",onclick:()=>ask(`Effacer les réponses du niveau ${L.id} ?`,()=>{L.ex.forEach(e=>delete S.ex[e.id]);S.pos[L.id]=0;delete S["notif"+L.id];save();go("niveau-"+L.id)})},`Refaire le niveau ${L.id}`))});
+  zone.append(h("button",{class:"btn ghost small",type:"button",onclick:()=>ask("Tout effacer et remettre le chrono à zéro ?",()=>{S=blank();save();updateBar();go("accueil")})},"Tout effacer"));
+  const conf=h("div");
+  function ask(msg,fn){conf.textContent="";conf.append(h("div",{class:"confirm"},h("span",{},msg),h("button",{class:"btn small",type:"button",onclick:fn},"Oui, effacer"),h("button",{class:"btn ghost small",type:"button",onclick:()=>conf.textContent=""},"Annuler")))}
+  redo.append(zone,conf);b.append(redo);
+  b.append(h("div",{},h("button",{class:"btn",type:"button",onclick:()=>go("accueil")},"← Retour aux niveaux")));
+  app.append(b,footer());
+}
+
+function footer(){return h("footer",{},
+  h("b",{},"Sources"),
+  h("ul",{},
+   h("li",{},"Cours du chapitre 1 « L'organisation structurale et fonctionnelle du vivant » (textes et schémas) et TP 1 à 4 de l'enquête sur la pomme de terre, documents de l'enseignante."),
+   h("li",{},"TP 2 : ordres de grandeur d'après FAO (2008), Université de Lille et BioNumbers (Harvard), cités dans le TP."),
+   h("li",{},"TP 4 : expérience au BBT d'après UCLouvain, « Les végétaux échangent du dioxyde de carbone avec leur environnement » ; chemin de la matière d'après cahier-de-prepa.fr (BCPST 1 Montaigne), cités dans le TP."),
+   h("li",{},"Programme de SVT de seconde générale et technologique, BO spécial n° 1 du 22 janvier 2019.")),
+  h("div",{},"Les résultats des tubes de BBT sont les résultats attendus. Les données « levures » de l'exercice 3.7 sont simulées pour l'exercice."))}
+
+/* ============ CHRONO / BARRE ============ */
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function updateBar(){const el=S.start?Math.floor((Date.now()-S.start)/1000):0;$("#chrono-t").textContent=mmss(el);
+  const over=el>=70*60;$("#chrono").classList.toggle("warn",over);$("#chrono").title=over?"Temps conseillé dépassé : termine ton exercice en cours":"Temps conseillé : 1 h 10";$("#score-t").textContent=fmt(totalPts())}
+setInterval(updateBar,1000);
+
+/* ============ ROUTAGE ============ */
+function go(name){if(location.hash==="#"+name)route();else location.hash=name}
+function route(){const n=location.hash.slice(1)||"accueil";const m=n.match(/^niveau-(\d)$/);
+  if(m&&LEVELS[+m[1]-1])renderLevel(LEVELS[+m[1]-1]);else if(n==="bilan")renderBilan();else renderHome();updateBar();scrollTo(0,0)}
+addEventListener("hashchange",route);
+$("#home-btn").addEventListener("click",()=>go("accueil"));
+route();
+</script>
